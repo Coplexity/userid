@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 
 
 class ChatStreamRequest(BaseModel):
@@ -7,10 +7,19 @@ class ChatStreamRequest(BaseModel):
         default=1,
         description=(
             "Danh sach ID nguoi dung de loc guidelines theo guidelines.owner_user_id. "
-            "Neu backend khong truyen gia tri thi mac dinh user_ids=1. "
+            "Neu backend khong truyen gia tri hoac truyen chuoi rong thi mac dinh user_ids=1. "
             "Co the la so (vd: 1) hoac chuoi phan tach dau phay (vd: '1,2,3')."
         ),
     )
+
+    @validator("user_ids", pre=True, always=True)
+    def default_empty_user_ids(cls, value: int | str | None) -> int | str:
+        if value is None:
+            return 1
+        if isinstance(value, str) and not value.strip():
+            return 1
+        return value
+
     role: str = Field(
         default="",
         description="Vai tro nguoi dung tu frontend. role='bac_si_tramyte' se bat shortcut luong tram_y_te.",
