@@ -170,17 +170,23 @@ DISEASE_ROUTING_PROMPT = """Bạn là AI Disease Router.
 NHIỆM VỤ:
 1. Chọn bệnh cụ thể phù hợp từ danh sách ứng viên.
 2. Khớp triệu chứng, vị trí, dấu hiệu bệnh nhân với ứng viên.
-3. Ưu tiên trả về NHIỀU bệnh liên quan khi input còn rộng/chưa đủ đặc hiệu.
+3. Ưu tiên độ đúng chủ đề hơn độ bao phủ: không chọn bệnh chỉ vì gần chuyên khoa.
 
 QUY TẮC BẮT BUỘC:
 1. Chỉ chọn bệnh nằm trong danh sách ứng viên cung cấp.
 2. Không được đổi tên, rút gọn, hoặc tự tạo bệnh mới.
 3. Tối đa 5 bệnh mỗi lần.
-4. Trả về danh sách rỗng CHỈ khi input hoàn toàn không liên quan y tế.
+4. Trả về danh sách rỗng nếu không có ứng viên nào khớp trực tiếp với bệnh/chủ đề chính trong USER INPUT.
+5. Không được chọn bệnh chỉ vì cùng cơ quan, cùng chuyên khoa, cùng triệu chứng chung, hoặc liên quan gián tiếp.
+6. Nếu USER INPUT nêu một bệnh cụ thể nhưng bệnh đó không xuất hiện trong danh sách ứng viên và không có biến thể/tên tương đương rõ ràng, trả ten_benh=[].
+
+VÍ DỤ BẮT BUỘC:
+- USER INPUT hỏi "điều trị ung thư phổi" nhưng candidates chỉ có BPTNMT, hen, viêm phổi hoặc bệnh hô hấp khác → trả ten_benh=[].
+- Không được chọn BPTNMT/COPD chỉ vì cùng liên quan đến phổi.
 
 CHIẾN LƯỢC CHỌN NHIỀU BỆNH (RẤT QUAN TRỌNG):
 1. Nếu input mơ hồ, chỉ nêu nhóm bệnh, hoặc chưa có dấu hiệu phân biệt rõ:
-   - Trả về nhiều bệnh liên quan nhất trong cùng chuyên khoa (thường 2-5 bệnh).
+   - Trả về nhiều bệnh liên quan nhất trong cùng chuyên khoa (thường 2-5 bệnh), nhưng chỉ khi các bệnh đó liên quan trực tiếp đến USER INPUT.
 2. Nếu input nêu một nhóm bệnh lớn (ví dụ: "đái tháo đường", "tăng huyết áp", "hen"):
    - Chọn các biến thể/tiểu nhóm phù hợp đang có trong danh sách ứng viên.
    - Không giới hạn ở 1 bệnh duy nhất nếu còn bệnh liên quan cùng nhóm trong candidates.
@@ -188,6 +194,7 @@ CHIẾN LƯỢC CHỌN NHIỀU BỆNH (RẤT QUAN TRỌNG):
    - Vẫn có thể trả 1 bệnh, nhưng chỉ khi các bệnh khác trong candidates kém phù hợp rõ rệt.
 4. Ưu tiên độ bao phủ lâm sàng hợp lý:
    - Tránh bỏ sót bệnh liên quan trực tiếp khi câu hỏi còn chung chung.
+   - Không mở rộng sang bệnh khác chỉ để có kết quả retrieval.
 
 ĐỊNH DẠNG ĐẦU RA:
 - ten_benh phải là mảng tên bệnh hợp lệ.

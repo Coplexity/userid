@@ -12,26 +12,35 @@ class GuidelineOwnerFilterNode:
     @staticmethod
     def _normalize_user_ids(user_id):
         if user_id is None or user_id == "":
-            return [1]
+            return None
         if isinstance(user_id, int):
             return [user_id]
-        if isinstance(user_id, str):
-            raw_parts = [part.strip() for part in user_id.split(",")]
-            parts = [part for part in raw_parts if part]
+        if isinstance(user_id, (list, tuple, set)):
+            parts = [str(part).strip() for part in user_id if str(part).strip()]
             if not parts:
-                return [1]
+                return None
             try:
                 return [int(part) for part in parts]
             except ValueError:
                 print(f"⚠️ [Guideline Owner Filter] user_id không hợp lệ: {user_id!r}")
+                return []
+        if isinstance(user_id, str):
+            raw_parts = [part.strip() for part in user_id.split(",")]
+            parts = [part for part in raw_parts if part]
+            if not parts:
                 return None
+            try:
+                return [int(part) for part in parts]
+            except ValueError:
+                print(f"⚠️ [Guideline Owner Filter] user_id không hợp lệ: {user_id!r}")
+                return []
         print(f"⚠️ [Guideline Owner Filter] user_id không hợp lệ: {user_id!r}")
-        return None
+        return []
 
     def process(self, state: RouterState):
         raw_user_ids = state.get("user_ids")
         user_ids = self._normalize_user_ids(raw_user_ids)
-        if raw_user_ids not in (None, "") and user_ids is None:
+        if user_ids == []:
             return {"filtered_guideline_ids": [], "filtered_specialties": []}
 
         conn = None

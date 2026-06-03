@@ -91,13 +91,13 @@ class DiseaseRoutingNode:
                         selected.append(disease_name)
 
                 if not selected:
-                    print(f"⚠️ [Disease Router] {specialty_name}: LLM không trả bệnh hợp lệ, fallback về candidates DB.")
-                    return specialty_name, candidates
+                    print(f"⚠️ [Disease Router] {specialty_name}: LLM không trả bệnh phù hợp, không fallback sang toàn bộ candidates.")
+                    return specialty_name, []
 
                 return specialty_name, selected
             except Exception as e:
                 print(f"❌ [Disease Router Error] {specialty_name}: {e}")
-                return specialty_name, candidates
+                return specialty_name, []
 
         tasks = [route_single_specialty(name) for name in specialty_names]
         results = await asyncio.gather(*tasks) if tasks else []
